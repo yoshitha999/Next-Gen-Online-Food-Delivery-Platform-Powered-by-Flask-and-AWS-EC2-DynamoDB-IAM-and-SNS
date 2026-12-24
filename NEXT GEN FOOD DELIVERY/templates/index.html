@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}CloudBite — Discover &amp; Order Fresh Food{% endblock %}
+{% block page_id %}home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-media" style="background-image: linear-gradient(96deg, rgba(16,13,11,0.92) 0%, rgba(16,13,11,0.72) 48%, rgba(16,13,11,0.22) 100%), url('{{ url_for('static', filename='images/hero-banner.jpg') }}');"></div>
+  <div class="container hero-inner">
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <span class="badge-dot"></span>
+        <span>Flask &middot; DynamoDB &middot; Amazon SNS &middot; IAM &middot; EC2</span>
+      </div>
+      <h1>Cravings delivered at <span>cloud speed.</span></h1>
+      <p class="hero-subtitle">Real-time coordination across hungry customers, kitchen lines, and delivery riders — backed by fault-tolerant cloud storage and instant SNS order loops.</p>
+
+      <form class="hero-search" id="heroSearchForm" onsubmit="return false;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="restaurantSearch" placeholder="Search dishes, cuisines, or restaurants (e.g. Ramen, Biryani, Pizza)..." autocomplete="off" />
+        <button type="button" class="btn btn-primary" id="heroSearchBtn">Explore</button>
+      </form>
+
+      <div class="hero-quick-links">
+        <span class="small">Quick Role Portals:</span>
+        <a href="{{ url_for('orders_page') }}" class="pill-link">Live Orders</a>
+        <a href="{{ url_for('kitchen_page') }}" class="pill-link">Kitchen Display</a>
+        <a href="{{ url_for('rider_page') }}" class="pill-link">Rider Dispatch</a>
+        <a href="{{ url_for('auth_page') }}" class="pill-link accent">Demo Accounts &rarr;</a>
+      </div>
+    </div>
+
+    <div class="hero-metrics">
+      <div class="metric-card">
+        <span class="metric-value">{{ restaurants | length }}</span>
+        <span class="metric-label">Partner Kitchens</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-value">~22m</span>
+        <span class="metric-label">Avg. Delivery ETA</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-value">6</span>
+        <span class="metric-label">DynamoDB Tables</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-value">SNS</span>
+        <span class="metric-label">Live Event Loop</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Promo Ribbon -->
+<section class="promo-strip">
+  <div class="container promo-strip-inner">
+    {% for p in promo_codes %}
+    <button type="button" class="promo-chip" data-copy-promo="{{ p.code }}" title="Click to copy promo code">
+      <span class="mono promo-code">{{ p.code }}</span>
+      <span class="promo-desc">{{ p.label }}</span>
+    </button>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Filter & Restaurant Grid -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>Featured Kitchens Near You</h2>
+        <p class="muted" id="restaurantCountLabel">Showing {{ restaurants | length }} curated restaurants ready to deliver</p>
+      </div>
+      <div class="filter-controls">
+        <label class="toggle-inline">
+          <input type="checkbox" id="openOnlyFilter" />
+          <span>Open now</span>
+        </label>
+        <select id="sortRestaurants" class="select select-sm" aria-label="Sort restaurants">
+          <option value="rating">Top Rated</option>
+          <option value="time">Fastest Delivery</option>
+          <option value="fee">Lowest Delivery Fee</option>
+          <option value="name">Name (A–Z)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cuisine-chips" id="cuisineChips">
+      <button type="button" class="chip active" data-cuisine="all">All Cuisines</button>
+      {% for c in cuisines %}
+      <button type="button" class="chip" data-cuisine="{{ c }}">{{ c }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="restaurant-grid" id="restaurantGrid">
+      {% for r in restaurants %}
+      <article class="restaurant-card {% if not r.is_open %}is-closed{% endif %}">
+        <a href="{{ url_for('restaurant_page', restaurant_id=r.restaurant_id) }}" class="card-media">
+          <img src="{{ r.image_url }}" alt="{{ r.name }}" loading="lazy" />
+          <div class="card-badges">
+            {% if r.badge %}
+            <span class="badge-glass">{{ r.badge }}</span>
+            {% endif %}
+            {% if not r.is_open %}
+            <span class="badge badge-danger">Closed</span>
+            {% endif %}
+          </div>
+          <span class="eta-chip">{{ r.delivery_time_min }} min</span>
+        </a>
+        <div class="card-body">
+          <div class="card-title-row">
+            <a href="{{ url_for('restaurant_page', restaurant_id=r.restaurant_id) }}" class="card-title">{{ r.name }}</a>
+            <span class="rating-pill">&#9733; {{ "%.1f"|format(r.rating) }}</span>
+          </div>
+          <p class="card-meta">{{ r.cuisine }} &middot; {{ r.price_tier }} &middot; {{ r.total_reviews }} reviews</p>
+          <p class="card-desc">{{ r.description }}</p>
+          <div class="card-footer">
+            <span class="small muted">${{ "%.2f"|format(r.delivery_fee) }} delivery &middot; Min ${{ "%.0f"|format(r.min_order) }}</span>
+            <a href="{{ url_for('restaurant_page', restaurant_id=r.restaurant_id) }}" class="btn-link">View Menu &rarr;</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Cloud Workflow Showcase -->
+<section class="section section-tinted">
+  <div class="container">
+    <div class="section-header center">
+      <div>
+        <span class="section-kicker">END-TO-END AWS WORKFLOW</span>
+        <h2>One order, three synchronized portals.</h2>
+        <p class="muted">Every status change persists to Amazon DynamoDB (or local demo JSON) and fires an SNS notification across roles.</p>
+      </div>
+    </div>
+    <div class="workflow-grid">
+      <div class="workflow-card">
+        <div class="workflow-num">01</div>
+        <h3>Customer Checkout</h3>
+        <p>Browse live menus, apply promo codes, tip riders, and submit validated orders with persistent cart recovery.</p>
+        <a href="{{ url_for('orders_page') }}" class="btn-link">Track Live Orders &rarr;</a>
+      </div>
+      <div class="workflow-card">
+        <div class="workflow-num">02</div>
+        <h3>Kitchen Display System</h3>
+        <p>Accept incoming orders, advance prep stages, toggle dish stock, and manage full menu item CRUD in real time.</p>
+        <a href="{{ url_for('kitchen_page') }}" class="btn-link">Open Kitchen Portal &rarr;</a>
+      </div>
+      <div class="workflow-card">
+        <div class="workflow-num">03</div>
+        <h3>Rider Dispatch Hub</h3>
+        <p>Receive ready-for-pickup SNS alerts, claim deliveries, stream GPS checkpoints, and track completed earnings.</p>
+        <a href="{{ url_for('rider_page') }}" class="btn-link">Open Rider Portal &rarr;</a>
+      </div>
+      <div class="workflow-card">
+        <div class="workflow-num">04</div>
+        <h3>Admin &amp; IAM Cloud Ops</h3>
+        <p>Monitor live GMV, manage restaurants, inspect published SNS JSON payloads, and verify AWS mode health.</p>
+        <a href="{{ url_for('admin_page') }}" class="btn-link">Open Cloud Ops &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

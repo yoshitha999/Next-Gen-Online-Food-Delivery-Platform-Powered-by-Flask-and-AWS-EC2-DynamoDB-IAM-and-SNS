@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Admin &amp; AWS Cloud Ops Console — CloudBite{% endblock %}
+{% block page_id %}admin{% endblock %}
+
+{% block content %}
+<section class="page-banner dark">
+  <div class="container page-banner-inner">
+    <div>
+      <span class="section-kicker light">CLOUD OPERATIONS &amp; GOVERNANCE</span>
+      <h1>Admin &amp; AWS Ops Console</h1>
+      <p class="muted-light">Inspect DynamoDB tables, IAM credential mode, SNS publication history, platform KPIs, and restaurant CRUD.</p>
+    </div>
+    <div class="banner-actions">
+      <button type="button" class="btn btn-outline-light btn-sm" id="adminRefreshBtn">Refresh Console</button>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <!-- Public System Status Card (visible even before admin login) -->
+    <div class="panel aws-status-panel" id="systemStatusPanel">
+      <div class="panel-header">
+        <div>
+          <h3>AWS Service &amp; Runtime Diagnostics</h3>
+          <p class="small muted">Verified live from backend configuration &mdash; zero hardcoded credentials.</p>
+        </div>
+        <span class="badge {% if app_mode == 'aws' %}badge-success{% else %}badge-amber{% endif %}">
+          {{ 'AWS_LIVE (DynamoDB + SNS)' if app_mode == 'aws' else 'LOCAL_DEMO (JSON + SNS Sim)' }}
+        </span>
+      </div>
+      <div class="aws-diag-grid" id="awsDiagGrid">
+        <div class="loading-row">Loading diagnostics...</div>
+      </div>
+    </div>
+
+    {% if not current_user or current_user.role != 'admin' %}
+    <div class="auth-gate-card" style="margin-top:24px;">
+      <h3>Admin role required for full console</h3>
+      <p class="muted">Sign in as the CloudBite Admin to inspect platform revenue, manage restaurants, view all users, and broadcast test SNS notifications.</p>
+      <div class="gate-actions">
+        <button type="button" class="btn btn-primary" data-quick-demo="admin">One-Click Admin Demo</button>
+        <a href="{{ url_for('auth_page') }}" class="btn btn-outline">Manual Sign In</a>
+      </div>
+    </div>
+    {% else %}
+    <div class="kpi-grid" style="margin-top:24px;">
+      <div class="kpi-card"><span class="kpi-label">Gross Revenue (GMV)</span><strong class="kpi-val" id="aStatRev">$0.00</strong></div>
+      <div class="kpi-card"><span class="kpi-label">Active Orders</span><strong class="kpi-val" id="aStatActive">0</strong></div>
+      <div class="kpi-card"><span class="kpi-label">Online Riders</span><strong class="kpi-val" id="aStatRiders">0</strong></div>
+      <div class="kpi-card"><span class="kpi-label">SNS Events Logged</span><strong class="kpi-val" id="aStatSns">0</strong></div>
+    </div>
+
+    <div class="tab-bar">
+      <button type="button" class="chip active" data-admin-tab="restaurants">Restaurants (CRUD)</button>
+      <button type="button" class="chip" data-admin-tab="orders">All Orders</button>
+      <button type="button" class="chip" data-admin-tab="users">Users &amp; Roles</button>
+      <button type="button" class="chip" data-admin-tab="sns">SNS Event Log</button>
+    </div>
+
+    <!-- Restaurants CRUD -->
+    <div id="adminRestaurantsPane" class="panel">
+      <div class="panel-header">
+        <div>
+          <h3>Partner Restaurants</h3>
+          <p class="small muted">Full Create, Read, Update, Delete backed by DynamoDB / demo_data.json.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="addRestaurantBtn">+ Add Restaurant</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Restaurant</th>
+              <th>Cuisine</th>
+              <th>Rating</th>
+              <th>Delivery</th>
+              <th>Status</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminRestaurantsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- All Orders -->
+    <div id="adminOrdersPane" class="panel hidden">
+      <div class="panel-header">
+        <div><h3>All Platform Orders</h3><p class="small muted">Cross-tenant oversight &amp; emergency ops status controls.</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Restaurant</th>
+              <th>Rider</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminOrdersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Users -->
+    <div id="adminUsersPane" class="panel hidden">
+      <div class="panel-header">
+        <div><h3>User &amp; Role Directory</h3><p class="small muted">Password hashes are stripped server-side before returning API responses.</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Availability</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SNS Events -->
+    <div id="adminSnsPane" class="panel hidden">
+      <div class="panel-header">
+        <div>
+          <h3>Amazon SNS Notification Log</h3>
+          <p class="small muted">Test broadcast publishes to <code class="mono">SNS_TOPIC_ARN</code> in AWS mode or logs locally in Demo Mode.</p>
+        </div>
+        <div class="inline-form">
+          <input type="text" id="testSnsMessage" class="input input-sm" placeholder="Custom test alert message..." style="min-width:240px;" />
+          <button type="button" class="btn btn-primary btn-sm" id="sendTestSnsBtn">Send Test SNS Alert</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Event Type</th>
+              <th>Target Role</th>
+              <th>Channel / Status</th>
+              <th>Message ID</th>
+              <th>Summary</th>
+            </tr>
+          </thead>
+          <tbody id="adminSnsBody"></tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

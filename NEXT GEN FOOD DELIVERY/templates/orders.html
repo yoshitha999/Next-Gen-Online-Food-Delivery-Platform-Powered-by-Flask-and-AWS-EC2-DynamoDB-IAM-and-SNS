@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}My Orders &amp; Live Tracking — CloudBite{% endblock %}
+{% block page_id %}orders{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container page-banner-inner">
+    <div>
+      <span class="section-kicker">REAL-TIME ORDER TIMELINE</span>
+      <h1>My Orders &amp; Live Tracking</h1>
+      <p class="muted">Live polling updates every 6 seconds as kitchens prepare and riders deliver your food.</p>
+    </div>
+    <div class="banner-actions">
+      <button type="button" class="btn btn-outline btn-sm" id="refreshOrdersBtn">Refresh Now</button>
+      <a href="{{ url_for('index') }}" class="btn btn-primary btn-sm">Order More Food</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if not current_user %}
+    <div class="auth-gate-card">
+      <h3>Sign in to view and track your orders</h3>
+      <p class="muted">Log in with a customer account (or use one-click Demo Customer sign-in) to track live kitchen prep, rider ETA, and SNS alerts.</p>
+      <div class="gate-actions">
+        <button type="button" class="btn btn-primary" data-quick-demo="customer">One-Click Customer Demo</button>
+        <a href="{{ url_for('auth_page') }}" class="btn btn-outline">Go to Sign In</a>
+      </div>
+    </div>
+    {% else %}
+    <div class="tab-bar" id="ordersFilterTabs">
+      <button type="button" class="chip active" data-order-filter="all">All Orders</button>
+      <button type="button" class="chip" data-order-filter="active">Active</button>
+      <button type="button" class="chip" data-order-filter="DELIVERED">Delivered</button>
+      <button type="button" class="chip" data-order-filter="CANCELLED">Cancelled</button>
+    </div>
+    <div id="ordersListContainer" class="orders-stack">
+      <div class="loading-row">Loading your orders...</div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

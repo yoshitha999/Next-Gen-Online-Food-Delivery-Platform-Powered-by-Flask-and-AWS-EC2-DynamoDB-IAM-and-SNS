@@ -1,0 +1,41 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CloudBiteDynamoDBLeastPrivilege",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:DescribeTable",
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "dynamodb:BatchGetItem",
+        "dynamodb:BatchWriteItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/CloudBite_Users",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/CloudBite_Users/index/*",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/CloudBite_Restaurants",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/CloudBite_Restaurants/index/*",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/CloudBite_MenuItems",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/CloudBite_MenuItems/index/*",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/CloudBite_Orders",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/CloudBite_Orders/index/*",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/CloudBite_Carts",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/CloudBite_Notifications"
+      ]
+    },
+    {
+      "Sid": "CloudBiteSNSPublishLeastPrivilege",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish",
+        "sns:GetTopicAttributes"
+      ],
+      "Resource": "arn:aws:sns:REGION:ACCOUNT_ID:CloudBite-OrderNotifications"
+    }
+  ]
+}

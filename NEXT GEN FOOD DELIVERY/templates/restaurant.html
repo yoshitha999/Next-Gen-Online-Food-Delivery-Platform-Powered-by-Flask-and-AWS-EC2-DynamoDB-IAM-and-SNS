@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ restaurant.name }} — CloudBite{% endblock %}
+{% block page_id %}restaurant{% endblock %}
+
+{% block content %}
+<section class="rest-hero" style="background-image: linear-gradient(180deg, rgba(16,13,11,0.45) 0%, rgba(16,13,11,0.88) 100%), url('{{ restaurant.image_url }}');">
+  <div class="container rest-hero-inner">
+    <a href="{{ url_for('index') }}" class="back-link">&larr; All Restaurants</a>
+    <div class="rest-hero-content">
+      <div class="rest-badges">
+        <span class="badge-glass">{{ restaurant.cuisine }}</span>
+        {% if restaurant.badge %}<span class="badge-glass">{{ restaurant.badge }}</span>{% endif %}
+        <span class="badge {% if restaurant.is_open %}badge-success{% else %}badge-danger{% endif %}">
+          {{ 'Open for Orders' if restaurant.is_open else 'Currently Closed' }}
+        </span>
+      </div>
+      <h1>{{ restaurant.name }}</h1>
+      <p class="rest-desc">{{ restaurant.description }}</p>
+      <div class="rest-stats">
+        <span>&#9733; <strong>{{ "%.1f"|format(restaurant.rating) }}</strong> ({{ restaurant.total_reviews }} reviews)</span>
+        <span>&#9201; <strong>{{ restaurant.delivery_time_min }} min</strong> delivery</span>
+        <span>Delivery fee: <strong>${{ "%.2f"|format(restaurant.delivery_fee) }}</strong></span>
+        <span>Min order: <strong>${{ "%.2f"|format(restaurant.min_order) }}</strong></span>
+        <span>{{ restaurant.address }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" data-restaurant-id="{{ restaurant.restaurant_id }}">
+  <div class="container menu-layout">
+    <div class="menu-main">
+      <div class="menu-toolbar">
+        <div class="category-tabs" id="menuCategoryTabs">
+          <button type="button" class="chip active" data-cat="all">All Items ({{ menu_items | length }})</button>
+          {% for cat in categories %}
+          <button type="button" class="chip" data-cat="{{ cat }}">{{ cat }}</button>
+          {% endfor %}
+        </div>
+        <div class="menu-filters">
+          <label class="toggle-inline">
+            <input type="checkbox" id="vegOnlyFilter" />
+            <span class="dot-veg"></span> Veg Only
+          </label>
+          <input type="text" id="menuSearchInput" class="input input-sm" placeholder="Filter dishes..." />
+        </div>
+      </div>
+
+      <div class="menu-grid" id="menuGrid">
+        {% for item in menu_items %}
+        <article class="menu-card {% if not item.is_available %}sold-out{% endif %}"
+                 data-category="{{ item.category }}"
+                 data-veg="{{ 'true' if item.is_veg else 'false' }}"
+                 data-name="{{ item.name | lower }} {{ item.description | lower }}">
+          <div class="menu-card-body">
+            <div class="menu-tags">
+              <span class="diet-mark {% if item.is_veg %}veg{% else %}nonveg{% endif %}" title="{{ 'Vegetarian' if item.is_veg else 'Non-Vegetarian' }}"></span>
+              {% if item.bestseller %}<span class="tag tag-amber">Bestseller</span>{% endif %}
+              {% if item.is_spicy %}<span class="tag tag-red">Spicy</span>{% endif %}
+              {% if not item.is_available %}<span class="tag tag-muted">Sold Out</span>{% endif %}
+            </div>
+            <h3>{{ item.name }}</h3>
+            <p class="menu-desc">{{ item.description }}</p>
+            <div class="menu-meta">
+              <span class="menu-price">${{ "%.2f"|format(item.price) }}</span>
+              <span class="small muted">{{ item.prep_time_min }} min prep &middot; {{ item.calories }} kcal</span>
+            </div>
+          </div>
+          <div class="menu-card-action">
+            <button type="button"
+                    class="btn {% if item.is_available and restaurant.is_open %}btn-primary{% else %}btn-disabled{% endif %} btn-sm add-to-cart-btn"
+                    data-restaurant-id="{{ restaurant.restaurant_id }}"
+                    data-item-id="{{ item.item_id }}"
+                    {% if not item.is_available or not restaurant.is_open %}disabled{% endif %}>
+              {% if not restaurant.is_open %}Closed{% elif not item.is_available %}Sold Out{% else %}+ Add{% endif %}
+            </button>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="inline-cart-card">
+      <div class="inline-cart-head">
+        <h3>Live Order Bag</h3>
+        <span class="small muted">Syncs automatically</span>
+      </div>
+      <div id="inlineCartContent">
+        <p class="muted small">Add dishes from {{ restaurant.name }} to build your order.</p>
+      </div>
+      <button type="button" class="btn btn-primary btn-block hidden" id="inlineOpenCheckoutBtn">Review &amp; Checkout</button>
+    </aside>
+  </div>
+</section>
+{% endblock %}

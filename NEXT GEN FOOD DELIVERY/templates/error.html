@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} — CloudBite{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="auth-gate-card" style="max-width:520px;margin:40px auto;text-align:center;">
+      <span class="section-kicker">HTTP {{ code }}</span>
+      <h2>{{ message }}</h2>
+      <p class="muted">Let's get you back to fresh food and live deliveries.</p>
+      <a href="{{ url_for('index') }}" class="btn btn-primary" style="margin-top:16px;">Back to Home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

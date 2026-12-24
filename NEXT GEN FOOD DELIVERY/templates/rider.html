@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Delivery Rider Portal — CloudBite{% endblock %}
+{% block page_id %}rider{% endblock %}
+
+{% block content %}
+<section class="page-banner dark">
+  <div class="container page-banner-inner">
+    <div>
+      <span class="section-kicker light">DISPATCH &amp; LAST-MILE TELEMETRY</span>
+      <h1>Delivery Rider Hub</h1>
+      <p class="muted-light">Claim ready-for-pickup jobs, broadcast live checkpoints, and trigger SNS delivery confirmations.</p>
+    </div>
+    {% if current_user and current_user.role in ['rider', 'admin'] %}
+    <div class="banner-actions">
+      <button type="button" class="availability-btn {% if current_user.availability == 'online' %}online{% else %}offline{% endif %}" id="riderAvailabilityBtn" data-online="{{ 'true' if current_user.availability == 'online' else 'false' }}">
+        <span class="pulse-dot"></span>
+        <span id="riderAvailLabel">{{ 'ONLINE — ACCEPTING JOBS' if current_user.availability == 'online' else 'OFFLINE' }}</span>
+      </button>
+      <button type="button" class="btn btn-outline-light btn-sm" id="riderRefreshBtn">Refresh Jobs</button>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if not current_user or current_user.role not in ['rider', 'admin'] %}
+    <div class="auth-gate-card">
+      <h3>Delivery Rider or Admin role required</h3>
+      <p class="muted">Sign in with the demo rider account to claim waiting orders and complete end-to-end deliveries.</p>
+      <div class="gate-actions">
+        <button type="button" class="btn btn-primary" data-quick-demo="rider">Sign in as Demo Rider (Elena)</button>
+        <button type="button" class="btn btn-outline" data-quick-demo="admin">Sign in as Demo Admin</button>
+        <a href="{{ url_for('auth_page') }}" class="btn btn-ghost">Manual Sign In</a>
+      </div>
+    </div>
+    {% else %}
+    <div class="kpi-grid">
+      <div class="kpi-card"><span class="kpi-label">Available Pickups</span><strong class="kpi-val" id="rStatAvail">0</strong></div>
+      <div class="kpi-card"><span class="kpi-label">Active Deliveries</span><strong class="kpi-val" id="rStatActive">0</strong></div>
+      <div class="kpi-card"><span class="kpi-label">Completed Runs</span><strong class="kpi-val" id="rStatDone">{{ current_user.deliveries_completed | default(0) }}</strong></div>
+      <div class="kpi-card"><span class="kpi-label">Lifetime Earnings</span><strong class="kpi-val" id="rStatEarn">${{ "%.2f"|format(current_user.earnings_total | default(0)) }}</strong></div>
+    </div>
+
+    <div class="rider-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>Active Deliveries</h3>
+            <p class="small muted">Advance status &amp; push live checkpoint updates to customers.</p>
+          </div>
+        </div>
+        <div id="riderActiveList" class="stack-sm">
+          <div class="loading-row">Checking active runs...</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>Ready for Pickup Queue</h3>
+            <p class="small muted">Orders marked READY_FOR_PICKUP by partner kitchens.</p>
+          </div>
+        </div>
+        <div id="riderAvailableList" class="stack-sm">
+          <div class="loading-row">Checking dispatch queue...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:24px;">
+      <div class="panel-header">
+        <div>
+          <h3>Recently Completed Deliveries</h3>
+          <p class="small muted">Earned payout = $4.50 base fee + 100% customer tip.</p>
+        </div>
+      </div>
+      <div id="riderCompletedList" class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Restaurant</th>
+              <th>Customer</th>
+              <th>Tip</th>
+              <th>Est. Payout</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="riderCompletedBody">
+            <tr><td colspan="6" class="text-center muted">No completed deliveries yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

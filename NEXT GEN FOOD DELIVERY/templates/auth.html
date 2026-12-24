@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Sign In / Register — CloudBite{% endblock %}
+{% block page_id %}auth{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container auth-layout">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Create Account</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <h2>Welcome back</h2>
+        <p class="muted small">Access your orders, kitchen line, rider dispatch, or AWS ops console.</p>
+        <label class="field-label" for="loginEmail">Email address</label>
+        <input type="email" id="loginEmail" class="input" placeholder="you@example.com" required />
+        <label class="field-label" for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" class="input" placeholder="Enter your password" required />
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+
+      <form id="registerForm" class="auth-form hidden">
+        <h2>Join CloudBite</h2>
+        <p class="muted small">Register as a customer, restaurant kitchen manager, or delivery rider.</p>
+        <label class="field-label" for="regName">Full Name</label>
+        <input type="text" id="regName" class="input" placeholder="Alex Rivera" required />
+        <label class="field-label" for="regEmail">Email address</label>
+        <input type="email" id="regEmail" class="input" placeholder="alex@example.com" required />
+        <label class="field-label" for="regPassword">Password (6+ chars)</label>
+        <input type="password" id="regPassword" class="input" minlength="6" placeholder="Create a strong password" required />
+        <label class="field-label" for="regRole">Account Role</label>
+        <select id="regRole" class="select">
+          <option value="customer">Customer (Order &amp; Track Food)</option>
+          <option value="kitchen">Restaurant Kitchen Manager</option>
+          <option value="rider">Delivery Rider</option>
+        </select>
+        <div id="regRestaurantWrap" class="hidden">
+          <label class="field-label" for="regRestaurant">Assigned Restaurant</label>
+          <select id="regRestaurant" class="select">
+            {% for r in restaurants %}
+            <option value="{{ r.restaurant_id }}">{{ r.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <label class="field-label" for="regAddress">Address</label>
+        <input type="text" id="regAddress" class="input" placeholder="Street address, City" />
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+    </div>
+
+    <div class="demo-personas-card">
+      <span class="section-kicker">INSTANT ROLE TESTING</span>
+      <h3>One-Click Demo Personas</h3>
+      <p class="muted small">Explore every role-based workflow without typing credentials. Password for all seeded accounts is <code class="mono">demo123</code>.</p>
+
+      {% if app_mode == 'demo' %}
+      <div class="persona-list">
+        <button type="button" class="persona-btn" data-quick-demo="customer">
+          <span class="persona-badge role-customer">C</span>
+          <span class="persona-info">
+            <strong>Maya Patel &mdash; Customer</strong>
+            <span class="small muted">customer@cloudbite.demo &middot; Browse, Cart, Checkout &amp; Track</span>
+          </span>
+          <span class="persona-go">&rarr;</span>
+        </button>
+
+        <button type="button" class="persona-btn" data-quick-demo="kitchen">
+          <span class="persona-badge role-kitchen">K</span>
+          <span class="persona-info">
+            <strong>Chef Rohan Kapoor &mdash; Kitchen</strong>
+            <span class="small muted">kitchen@cloudbite.demo &middot; Spice Route KDS &amp; Menu CRUD</span>
+          </span>
+          <span class="persona-go">&rarr;</span>
+        </button>
+
+        <button type="button" class="persona-btn" data-quick-demo="rider">
+          <span class="persona-badge role-rider">R</span>
+          <span class="persona-info">
+            <strong>Elena Rostova &mdash; Delivery Rider</strong>
+            <span class="small muted">rider@cloudbite.demo &middot; Claim Pickups &amp; Deliver</span>
+          </span>
+          <span class="persona-go">&rarr;</span>
+        </button>
+
+        <button type="button" class="persona-btn" data-quick-demo="admin">
+          <span class="persona-badge role-admin">A</span>
+          <span class="persona-info">
+            <strong>Avery Brooks &mdash; Cloud Admin</strong>
+            <span class="small muted">admin@cloudbite.demo &middot; Analytics, CRUD &amp; AWS SNS Ops</span>
+          </span>
+          <span class="persona-go">&rarr;</span>
+        </button>
+      </div>
+      {% else %}
+      <div class="notice notice-info">One-click demo personas are disabled in AWS Live Mode. Sign in using registered account credentials.</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

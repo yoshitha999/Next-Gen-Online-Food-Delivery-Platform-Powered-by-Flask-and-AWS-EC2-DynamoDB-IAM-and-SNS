@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Restaurant Kitchen Portal — CloudBite{% endblock %}
+{% block page_id %}kitchen{% endblock %}
+
+{% block content %}
+<section class="page-banner dark">
+  <div class="container page-banner-inner">
+    <div>
+      <span class="section-kicker light">KITCHEN DISPLAY SYSTEM (KDS)</span>
+      <h1>Restaurant Kitchen Portal</h1>
+      <p class="muted-light">Accept live orders, move dishes through prep stages, emit SNS alerts, and manage your menu items.</p>
+    </div>
+    <div class="banner-actions">
+      <select id="kitchenRestaurantSelect" class="select select-sm select-dark" aria-label="Select restaurant">
+        {% for r in restaurants %}
+        <option value="{{ r.restaurant_id }}" {% if current_user and current_user.restaurant_id == r.restaurant_id %}selected{% endif %}>{{ r.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="button" class="btn btn-outline-light btn-sm" id="kitchenRefreshBtn">Sync Queue</button>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if not current_user or current_user.role not in ['kitchen', 'admin'] %}
+    <div class="auth-gate-card">
+      <h3>Kitchen or Admin role required</h3>
+      <p class="muted">Role-based access control protects kitchen operations and menu CRUD endpoints. Switch to the demo kitchen manager to operate the live line.</p>
+      <div class="gate-actions">
+        <button type="button" class="btn btn-primary" data-quick-demo="kitchen">Sign in as Demo Chef (Kitchen)</button>
+        <button type="button" class="btn btn-outline" data-quick-demo="admin">Sign in as Demo Admin</button>
+        <a href="{{ url_for('auth_page') }}" class="btn btn-ghost">Manual Sign In</a>
+      </div>
+    </div>
+    {% else %}
+    <!-- Kitchen KPIs -->
+    <div class="kpi-grid" id="kitchenKpis">
+      <div class="kpi-card"><span class="kpi-label">New Orders</span><strong class="kpi-val" id="kStatPlaced">0</strong></div>
+      <div class="kpi-card"><span class="kpi-label">In Prep</span><strong class="kpi-val" id="kStatPrep">0</strong></div>
+      <div class="kpi-card"><span class="kpi-label">Ready for Rider</span><strong class="kpi-val" id="kStatReady">0</strong></div>
+      <div class="kpi-card"><span class="kpi-label">Restaurant Status</span>
+        <div class="kpi-toggle-wrap">
+          <strong class="kpi-val-sm" id="kRestStatusText">Open</strong>
+          <button type="button" class="btn btn-outline btn-xs" id="toggleRestOpenBtn">Toggle</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-bar">
+      <button type="button" class="chip active" data-kitchen-tab="orders">Live Order Queue</button>
+      <button type="button" class="chip" data-kitchen-tab="menu">Menu Management (CRUD)</button>
+    </div>
+
+    <div id="kitchenOrdersPane">
+      <div class="kds-columns" id="kdsBoard">
+        <div class="kds-col">
+          <div class="kds-col-head"><span>Incoming</span><span class="count-pill" id="colCountPlaced">0</span></div>
+          <div class="kds-col-list" id="kdsPlaced"></div>
+        </div>
+        <div class="kds-col">
+          <div class="kds-col-head"><span>Confirmed &amp; Prep</span><span class="count-pill" id="colCountPrep">0</span></div>
+          <div class="kds-col-list" id="kdsPrep"></div>
+        </div>
+        <div class="kds-col">
+          <div class="kds-col-head"><span>Ready for Pickup</span><span class="count-pill" id="colCountReady">0</span></div>
+          <div class="kds-col-list" id="kdsReady"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="kitchenMenuPane" class="hidden">
+      <div class="panel-header">
+        <div>
+          <h3>Menu Catalog</h3>
+          <p class="muted small">Create, edit, toggle availability, or delete dishes in DynamoDB / local demo storage.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="addMenuItemBtn">+ Add Dish</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="kitchenMenuTable">
+          <thead>
+            <tr>
+              <th>Dish</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Tags</th>
+              <th>Availability</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="kitchenMenuBody">
+            <tr><td colspan="6" class="text-center muted">Loading menu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
